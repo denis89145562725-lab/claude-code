@@ -1,18 +1,20 @@
 [project]
 name = "agent-team"
 version = "0.1.0"
-description = "Multi-agent code-development team (planner/coder/reviewer/tester) built on the Claude Agent SDK"
+description = "Claude Agent SDK multi-agent teams: a code-development team and a Wildberries seller operations team"
 requires-python = ">=3.10"
 dependencies = [
     "claude-agent-sdk>=0.1.0",
+    "httpx>=0.27",
 ]
 
 [project.scripts]
 agent-team = "agent_team.cli:main"
+wb-team = "wb_team.cli:main"
 
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["agent_team*"]
+include = ["agent_team*", "wb_team*"]

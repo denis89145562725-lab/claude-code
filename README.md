@@ -1,6 +1,17 @@
 # agent-team
 
-A multi-agent code-development system built on the [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk).
+Two multi-agent teams built on the [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk),
+sharing one orchestrator + subagents architecture:
+
+- **`agent_team`** (this README) — a code-development team: **planner**,
+  **coder**, **reviewer**, **tester**, carrying a coding task from request to
+  tested implementation.
+- **[`wb_team`](wb_team/README.md)** — a Wildberries seller operations team:
+  **content**, **marketing**, **analytics**, **supplies**, **finance**, each
+  wired to its own scoped Wildberries Seller API tool.
+
+## agent_team
+
 One orchestrator agent coordinates four specialist subagents — **planner**,
 **coder**, **reviewer**, **tester** — to carry a coding task from request to
 tested implementation.
