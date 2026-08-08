@@ -9,7 +9,9 @@ from claude_agent_sdk import (
     ResultMessage,
     TextBlock,
     ThinkingBlock,
+    ToolResultBlock,
     ToolUseBlock,
+    UserMessage,
     query,
 )
 
@@ -64,12 +66,17 @@ async def run_task(
         max_turns=max_turns,
     )
 
+    # Maps a Task tool_use_id -> the subagent it was delegated to, so that
+    # when the matching ToolResultBlock comes back (the subagent's report)
+    # we can label it instead of printing an anonymous tool result.
+    pending_delegations: dict[str, str] = {}
+
     async for message in query(prompt=task, options=options):
-        for line in _format_message(message):
+        for line in _format_message(message, pending_delegations):
             yield line
 
 
-def _format_message(message) -> list[str]:
+def _format_message(message, pending_delegations: dict[str, str]) -> list[str]:
     lines: list[str] = []
     if isinstance(message, AssistantMessage):
         for block in message.content:
@@ -79,12 +86,33 @@ def _format_message(message) -> list[str]:
                 if block.name == "Task":
                     agent = block.input.get("subagent_type", "?")
                     desc = block.input.get("description", "")
+                    pending_delegations[block.id] = agent
                     lines.append(f"[delegate -> {agent}] {desc}")
                 else:
                     preview = json.dumps(block.input)[:160]
                     lines.append(f"[tool: {block.name}] {preview}")
             elif isinstance(block, ThinkingBlock):
                 pass  # internal reasoning; not surfaced
+    elif isinstance(message, UserMessage):
+        content = message.content
+        blocks = content if isinstance(content, list) else []
+        for block in blocks:
+            if isinstance(block, ToolResultBlock):
+                agent = pending_delegations.pop(block.tool_use_id, None)
+                if agent is None:
+                    continue  # a non-Task tool result (e.g. Read/Grep) — not a report
+                label = "report" if not block.is_error else "report (error)"
+                lines.append(f"[{label} <- {agent}] {_stringify(block.content)}")
     elif isinstance(message, ResultMessage):
         lines.append(f"[done: {message.terminal_reason}]")
     return lines
+
+
+def _stringify(content) -> str:
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+    # list[dict] form: concatenate any text parts
+    parts = [c.get("text", "") for c in content if isinstance(c, dict)]
+    return "\n".join(p for p in parts if p) or json.dumps(content)[:500]

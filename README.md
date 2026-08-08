@@ -23,6 +23,22 @@ each scoped to the tools it actually needs:
 The orchestrator loops plan → code → review → test, sending findings back to
 `coder` until the diff is clean and tests pass, then summarizes.
 
+Each delegation is a `Task` tool call; when a subagent finishes, its final
+message comes back to the orchestrator as that tool's result — the agent's
+**report**. `run_task` surfaces both directions of this in its output:
+
+```
+[delegate -> planner] Plan the signup validation change
+[report <- planner] 1. Add a validate() helper in signup.py ...
+[delegate -> coder] Implement the plan above
+[report <- coder] Added validate() and wired it into the /signup handler ...
+[delegate -> reviewer] Review the diff
+[report <- reviewer] No correctness issues found. One simplification: ...
+[delegate -> tester] Write and run tests for the new validation
+[report <- tester] Added test_signup_validation.py — 4/4 passed ...
+[done: success]
+```
+
 ```
             ┌────────────┐
             │ orchestrator│  (Task tool delegates to each agent below)
@@ -66,6 +82,19 @@ async def main():
 
 asyncio.run(main())
 ```
+
+### What the orchestrator needs
+
+| Input | Required | Notes |
+|---|---|---|
+| `task` | yes | The goal, in plain language. This is all it uses to decide what to hand each agent. |
+| `cwd` | yes | The repository the whole team works in. |
+| Definition of done | no | If it matters (e.g. "tests must pass", "no unresolved reviewer findings"), say so in `task` — the orchestrator has no other source of truth for when to stop looping. |
+| `permission_mode` | no | How much autonomy the team gets to edit files / run bash without confirmation. |
+| `worker_model` / `max_turns` | no | Cost and runaway-loop controls. |
+
+It does **not** need per-agent instructions — `agent_team/agents.py` already
+tells it who each subagent is and when to use them.
 
 ### Flags
 
