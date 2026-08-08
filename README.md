@@ -7,8 +7,9 @@ sharing one orchestrator + subagents architecture:
   **coder**, **reviewer**, **tester**, carrying a coding task from request to
   tested implementation.
 - **[`wb_team`](wb_team/README.md)** — a Wildberries seller operations team:
-  **content**, **marketing**, **analytics**, **supplies**, **finance**, each
-  wired to its own scoped Wildberries Seller API tool.
+  **content** (a `wb-content-lead` + SEO/copywriter/visual/QC/conversion
+  specialist sub-team), **marketing**, **analytics**, **supplies**,
+  **finance**, each wired to its own scoped Wildberries Seller API tool.
 
 ## agent_team
 
