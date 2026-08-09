@@ -56,6 +56,7 @@ async def run_task(
     model: str = "claude-opus-5",
     permission_mode: str = "default",
     max_turns: int | None = None,
+    extra_allowed_tools: list[str] | None = None,
 ) -> AsyncIterator[str]:
     """Route a business task through the five-department team, yielding
     human-readable log lines.
@@ -70,12 +71,20 @@ async def run_task(
             move to "acceptEdits" only once you trust the task won't trigger
             unwanted writes.
         max_turns: Optional cap on agentic tool-use round trips.
+        extra_allowed_tools: Tool names to auto-approve without a permission
+            prompt, on top of "Task" (e.g. a department's
+            "mcp__wb_<dept>__<dept>_wb_request" tool). `permission_mode`
+            alone does not cover custom MCP tools — "acceptEdits"/"dontAsk"
+            only auto-accept file edits — and prompts can't be answered in a
+            non-interactive run, so this is required for headless/scripted
+            use. Only allow-list tools you trust the task's wording to use
+            correctly, since it removes the per-call confirmation.
     """
     options = ClaudeAgentOptions(
         system_prompt=ORCHESTRATOR_SYSTEM_PROMPT,
         agents=build_department_agents(),
         mcp_servers=build_department_mcp_servers(),
-        allowed_tools=["Task"],
+        allowed_tools=["Task", *(extra_allowed_tools or [])],
         permission_mode=permission_mode,
         cwd=cwd,
         model=model,
