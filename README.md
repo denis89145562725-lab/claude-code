@@ -1,14 +1,24 @@
 # agent-team
 
-Two multi-agent teams built on the [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk),
-sharing one orchestrator + subagents architecture:
+Three projects in this repo:
 
-- **`agent_team`** (this README) — a code-development team: **planner**,
-  **coder**, **reviewer**, **tester**, carrying a coding task from request to
-  tested implementation.
-- **[`wb_team`](wb_team/README.md)** — a Wildberries seller operations team:
-  **content**, **marketing**, **analytics**, **supplies**, **finance**, each
-  wired to its own scoped Wildberries Seller API tool.
+- **`agent_team`** (this README) — a Claude Agent SDK code-development team:
+  **planner**, **coder**, **reviewer**, **tester**, carrying a coding task
+  from request to tested implementation.
+- **[`wb_team`](wb_team/README.md)** — a Claude Agent SDK Wildberries seller
+  operations team: **content** (itself a 6-agent sub-team), **marketing**,
+  **analytics**, **supplies**, **finance**, each wired to its own scoped
+  Wildberries Seller API tool.
+- **[`marketplace-ai`](marketplace-ai/README.md)** — no LLM orchestrator (yet;
+  see `agents/orchestrator.md` for the planned role): plain Python connectors
+  and data-collection tools for Ozon, Wildberries, and Yandex Market, plus a
+  `daily_report.py` scenario that builds a markdown sales/stocks/orders
+  summary.
+
+`agent_team` and `wb_team` share one orchestrator + subagents architecture
+(delegate via the `Task` tool, surface each subagent's result as a labeled
+report). `marketplace-ai` is a separate, deterministic data pipeline that an
+agent like the other two could call as tools, rather than an agent itself.
 
 ## agent_team
 
