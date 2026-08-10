@@ -84,6 +84,16 @@ async def run_task(
         system_prompt=ORCHESTRATOR_SYSTEM_PROMPT,
         agents=build_department_agents(),
         mcp_servers=build_department_mcp_servers(),
+        # Hard allowlist of built-in tools, on top of ClaudeAgentOptions's
+        # default (a full Claude Code toolset — Bash, SendMessage, ListAgents,
+        # WebFetch, etc.). Without this, department agents can technically
+        # reach tools no department definition ever grants them, such as
+        # sending messages to unrelated agents on the account or running
+        # arbitrary shell commands — allowed_tools only controls whether a
+        # tool call is auto-approved, not whether the model can see the tool
+        # at all. Keep this in sync with the union of `tools`/`extra_tools`
+        # used across wb_team/agents.py.
+        tools=["Task", "Read", "Write", "Grep", "Glob", "WebSearch"],
         allowed_tools=["Task", *(extra_allowed_tools or [])],
         permission_mode=permission_mode,
         cwd=cwd,
